@@ -39,6 +39,17 @@ export function validateProspect(data: Record<string, unknown>): { valid: boolea
     }
   }
 
+  if (data.targetSalary !== undefined && data.targetSalary !== null) {
+    const salary = Number(data.targetSalary);
+    if (isNaN(salary) || typeof data.targetSalary === "string" && !/^\d+$/.test(data.targetSalary)) {
+      errors.push("Salary must be a valid number");
+    } else if (!Number.isInteger(salary)) {
+      errors.push("Salary must be a whole number");
+    } else if (salary < 0) {
+      errors.push("Salary cannot be negative");
+    }
+  }
+
   return { valid: errors.length === 0, errors };
 }
 
