@@ -26,15 +26,33 @@ const columnColors: Record<string, string> = {
   Withdrawn: "bg-gray-500",
 };
 
+type InterestFilter = "All" | "High" | "Medium" | "Low";
+
+const INTEREST_FILTER_OPTIONS: { label: string; value: InterestFilter }[] = [
+  { label: "All", value: "All" },
+  { label: "🔥 High", value: "High" },
+  { label: "👍 Medium", value: "Medium" },
+  { label: "🤷 Low", value: "Low" },
+];
+
 function KanbanColumn({
   status,
   prospects,
   isLoading,
+  interestFilter,
+  onInterestFilterChange,
 }: {
   status: string;
   prospects: Prospect[];
   isLoading: boolean;
+  interestFilter: InterestFilter;
+  onInterestFilterChange: (filter: InterestFilter) => void;
 }) {
+  const filtered =
+    interestFilter === "All"
+      ? prospects
+      : prospects.filter((p) => p.interestLevel === interestFilter);
+
   return (
     <div
       className="flex flex-col min-w-[260px] max-w-[320px] w-full bg-muted/40 rounded-md"
@@ -48,8 +66,24 @@ function KanbanColumn({
           className="ml-auto text-[10px] px-1.5 py-0 h-5 min-w-[20px] flex items-center justify-center no-default-active-elevate"
           data-testid={`badge-count-${status.replace(/\s+/g, "-").toLowerCase()}`}
         >
-          {prospects.length}
+          {filtered.length}
         </Badge>
+      </div>
+      <div className="flex flex-wrap gap-1 px-2 pt-2">
+        {INTEREST_FILTER_OPTIONS.map((opt) => (
+          <button
+            key={opt.value}
+            onClick={() => onInterestFilterChange(opt.value)}
+            data-testid={`filter-${opt.value.toLowerCase()}-${status.replace(/\s+/g, "-").toLowerCase()}`}
+            className={`text-[11px] px-2 py-0.5 rounded-full border transition-colors ${
+              interestFilter === opt.value
+                ? "bg-primary text-primary-foreground border-primary"
+                : "bg-background text-muted-foreground border-border hover:bg-muted"
+            }`}
+          >
+            {opt.label}
+          </button>
+        ))}
       </div>
       <div className="flex-1 overflow-y-auto px-2 py-2">
         <div className="space-y-2">
@@ -58,12 +92,12 @@ function KanbanColumn({
               <Skeleton className="h-28 rounded-md" />
               <Skeleton className="h-20 rounded-md" />
             </>
-          ) : prospects.length === 0 ? (
+          ) : filtered.length === 0 ? (
             <div className="flex flex-col items-center justify-center py-8 text-center" data-testid={`empty-${status.replace(/\s+/g, "-").toLowerCase()}`}>
               <p className="text-xs text-muted-foreground">No prospects</p>
             </div>
           ) : (
-            prospects.map((prospect) => (
+            filtered.map((prospect) => (
               <ProspectCard key={prospect.id} prospect={prospect} />
             ))
           )}
@@ -75,6 +109,9 @@ function KanbanColumn({
 
 export default function Home() {
   const [dialogOpen, setDialogOpen] = useState(false);
+  const [interestFilters, setInterestFilters] = useState<Record<string, InterestFilter>>(
+    () => STATUSES.reduce((acc, s) => ({ ...acc, [s]: "All" as InterestFilter }), {} as Record<string, InterestFilter>)
+  );
 
   const { data: prospects, isLoading } = useQuery<Prospect[]>({
     queryKey: ["/api/prospects"],
@@ -134,6 +171,10 @@ export default function Home() {
               status={status}
               prospects={groupedByStatus[status] || []}
               isLoading={isLoading}
+              interestFilter={interestFilters[status] || "All"}
+              onInterestFilterChange={(filter) =>
+                setInterestFilters((prev) => ({ ...prev, [status]: filter }))
+              }
             />
           ))}
         </div>
