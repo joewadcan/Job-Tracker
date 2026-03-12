@@ -35,7 +35,16 @@ export const insertProspectSchema = createInsertSchema(prospects).omit({
   status: z.enum(STATUSES).default("Bookmarked"),
   interestLevel: z.enum(INTEREST_LEVELS).default("Medium"),
   jobUrl: z.string().optional().nullable(),
-  salary: z.string().optional().nullable(),
+  salary: z
+    .string()
+    .max(50, "Salary must be 50 characters or less")
+    .refine(
+      (val) => !val || /[\d]/.test(val),
+      "Salary must include a number (e.g. $120k or $80,000–$100,000)"
+    )
+    .transform((val) => val?.trim() || null)
+    .optional()
+    .nullable(),
   notes: z.string().optional().nullable(),
 });
 
