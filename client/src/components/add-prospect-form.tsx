@@ -36,6 +36,10 @@ export function AddProspectForm({ onSuccess }: { onSuccess?: () => void }) {
       jobUrl: "",
       status: "Bookmarked",
       interestLevel: "Medium",
+      salary: null,
+      referralName: "",
+      referralEmail: "",
+      referralLinkedin: "",
       notes: "",
     },
   });
@@ -151,6 +155,94 @@ export function AddProspectForm({ onSuccess }: { onSuccess?: () => void }) {
                     ))}
                   </SelectContent>
                 </Select>
+                <FormMessage />
+              </FormItem>
+            )}
+          />
+        </div>
+
+        <FormField
+          control={form.control}
+          name="salary"
+          render={({ field }) => (
+            <FormItem>
+              <FormLabel>Target Salary (optional)</FormLabel>
+              <FormControl>
+                <div className="relative">
+                  <span className="absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground text-sm">$</span>
+                  <Input
+                    type="number"
+                    min={0}
+                    placeholder="e.g. 85000"
+                    className="pl-7"
+                    value={field.value ?? ""}
+                    onChange={(e) => {
+                      const val = e.target.value;
+                      field.onChange(val === "" ? null : Number(val));
+                    }}
+                    data-testid="input-salary"
+                  />
+                </div>
+              </FormControl>
+              <FormMessage />
+            </FormItem>
+          )}
+        />
+
+        <div className="space-y-3 rounded-md border border-border p-3">
+          <p className="text-sm font-medium">Referral Contact (optional)</p>
+          <FormField
+            control={form.control}
+            name="referralName"
+            render={({ field }) => (
+              <FormItem>
+                <FormLabel>Referral Name</FormLabel>
+                <FormControl>
+                  <Input
+                    placeholder="e.g. Jane Smith"
+                    {...field}
+                    value={field.value ?? ""}
+                    data-testid="input-referral-name"
+                  />
+                </FormControl>
+                <FormMessage />
+              </FormItem>
+            )}
+          />
+          <FormField
+            control={form.control}
+            name="referralEmail"
+            render={({ field }) => (
+              <FormItem>
+                <FormLabel>Referral Email</FormLabel>
+                <FormControl>
+                  <Input
+                    type="email"
+                    placeholder="e.g. jane@example.com"
+                    {...field}
+                    value={field.value ?? ""}
+                    data-testid="input-referral-email"
+                  />
+                </FormControl>
+                <FormMessage />
+              </FormItem>
+            )}
+          />
+          <FormField
+            control={form.control}
+            name="referralLinkedin"
+            render={({ field }) => (
+              <FormItem>
+                <FormLabel>Referral LinkedIn</FormLabel>
+                <FormControl>
+                  <Input
+                    type="url"
+                    placeholder="https://linkedin.com/in/..."
+                    {...field}
+                    value={field.value ?? ""}
+                    data-testid="input-referral-linkedin"
+                  />
+                </FormControl>
                 <FormMessage />
               </FormItem>
             )}

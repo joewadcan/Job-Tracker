@@ -1,4 +1,4 @@
-import { pgTable, serial, text, timestamp } from "drizzle-orm/pg-core";
+import { pgTable, serial, text, timestamp, integer } from "drizzle-orm/pg-core";
 import { createInsertSchema } from "drizzle-zod";
 import { z } from "zod";
 
@@ -21,6 +21,10 @@ export const prospects = pgTable("prospects", {
   jobUrl: text("job_url"),
   status: text("status").notNull().default("Bookmarked"),
   interestLevel: text("interest_level").notNull().default("Medium"),
+  salary: integer("salary"),
+  referralName: text("referral_name"),
+  referralEmail: text("referral_email"),
+  referralLinkedin: text("referral_linkedin"),
   notes: text("notes"),
   createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
 });
@@ -33,6 +37,10 @@ export const insertProspectSchema = createInsertSchema(prospects).omit({
   roleTitle: z.string().min(1, "Role title is required"),
   status: z.enum(STATUSES).default("Bookmarked"),
   interestLevel: z.enum(INTEREST_LEVELS).default("Medium"),
+  salary: z.number().int().min(0, "Salary cannot be negative").optional().nullable(),
+  referralName: z.string().optional().nullable(),
+  referralEmail: z.string().email("Invalid email address").optional().nullable().or(z.literal("")),
+  referralLinkedin: z.string().url("Invalid URL").optional().nullable().or(z.literal("")),
   jobUrl: z.string().optional().nullable(),
   notes: z.string().optional().nullable(),
 });
