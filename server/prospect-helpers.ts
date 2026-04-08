@@ -39,9 +39,31 @@ export function validateProspect(data: Record<string, unknown>): { valid: boolea
     }
   }
 
+  if (data.targetSalary !== undefined && data.targetSalary !== null) {
+    if (typeof data.targetSalary !== "string") {
+      errors.push("Target salary must be a string");
+    } else if (data.targetSalary.trim() !== "" && data.targetSalary.trim().length > 100) {
+      errors.push("Target salary must be 100 characters or fewer");
+    }
+  }
+
   return { valid: errors.length === 0, errors };
 }
 
 export function isTerminalStatus(status: string): boolean {
   return status === "Rejected" || status === "Withdrawn" || status === "Offer";
+}
+
+export function computeStats(prospects: Array<{ status: string; interestLevel: string }>): {
+  total: number;
+  active: number;
+  advanced: number;
+  highInterest: number;
+} {
+  return {
+    total: prospects.length,
+    active: prospects.filter((p) => !["Rejected", "Withdrawn"].includes(p.status)).length,
+    advanced: prospects.filter((p) => ["Interviewing", "Offer"].includes(p.status)).length,
+    highInterest: prospects.filter((p) => p.interestLevel === "High").length,
+  };
 }
